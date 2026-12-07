@@ -2,6 +2,8 @@
 
 Save named views of your vault and switch the native File Explorer between them.
 
+![Screenshot](assets/screenshot.png)
+
 - **Perspectives**: each perspective is a named set of folders and files. Switching hides everything else in the File Explorer; nothing in your vault is moved or changed.
 - **Manual or dynamic**: pick folders by hand, or let a dynamic perspective match folders by name keyword, files by name keyword, and notes by a frontmatter property value. New matching folders and notes appear automatically.
 - **Native tree**: icons, drag and drop, folding and context menus keep working, because the plugin only hides rows of the built-in File Explorer.
