@@ -1,0 +1,28 @@
+{
+  "name": "vault-perspectives",
+  "version": "1.2.18",
+  "description": "Save named views of your vault and switch the File Explorer between them: show only chosen folders, or match folders, file names and properties automatically.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "test": "npx ts-node tests/adapter.test.ts && npx ts-node tests/matcher.test.ts && npx ts-node tests/search.test.ts && npx ts-node tests/dynamic.test.ts && npx ts-node tests/oversized-subtree.test.ts && npx ts-node tests/file-rules.test.ts"
+  },
+  "keywords": [
+    "obsidian",
+    "file-explorer",
+    "filter",
+    "views"
+  ],
+  "author": "Marshall",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "esbuild": "0.19.11",
+    "obsidian": "^1.5.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0",
+    "builtin-modules": "^3.3.0"
+  }
+}
