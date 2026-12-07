@@ -31,10 +31,10 @@ export class PerspectiveSwitcherModal extends SuggestModal<PerspectiveDefinition
   /**
    * Callback when a perspective is chosen.
    */
-  async onChooseSuggestion(
+  onChooseSuggestion(
     item: PerspectiveDefinition,
     evt: MouseEvent | KeyboardEvent
-  ): Promise<void> {
-    await this.store.setActivePerspective(item.id);
+  ): void {
+    void this.store.setActivePerspective(item.id);
   }
 }

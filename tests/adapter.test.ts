@@ -25,6 +25,10 @@ class MockHTMLElement {
   closest(): MockHTMLElement | null {
     return this.closestResult;
   }
+
+  instanceOf(type: new () => unknown): boolean {
+    return this instanceof type;
+  }
 }
 
 (global as any).HTMLElement = MockHTMLElement;

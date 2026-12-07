@@ -1,3 +1,4 @@
+import { asyncHandler, type AppWithSetting } from "../async-handler";
 import { PerspectiveStore } from "../perspective/PerspectiveStore";
 import { FileExplorerAdapter } from "./FileExplorerAdapter";
 import { App, setIcon } from "obsidian";
@@ -54,7 +55,7 @@ export class ExplorerToolbar {
   updateChips() {
     for (const toolbarEl of this.mountedElements.values()) {
       const container = toolbarEl.querySelector('.vp-chips-container');
-      if (container instanceof HTMLElement) {
+      if (container?.instanceOf(HTMLElement)) {
         this.populateChips(container);
       }
     }
@@ -86,7 +87,7 @@ export class ExplorerToolbar {
 
     settingsBtn.addEventListener('click', () => {
       // Trigger opening the settings window for this plugin
-      const setting = (this.app as any).setting;
+      const setting = (this.app as unknown as AppWithSetting).setting;
       if (setting) {
         setting.open();
         setting.openTabById(this.plugin.manifest.id);
@@ -122,9 +123,9 @@ export class ExplorerToolbar {
         chip.addClass('is-active');
       }
 
-      chip.addEventListener('click', async () => {
+      chip.addEventListener('click', asyncHandler(async () => {
         await this.store.setActivePerspective(p.id);
-      });
+      }));
 
       container.appendChild(chip);
     }

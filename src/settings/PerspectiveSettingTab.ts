@@ -1,3 +1,4 @@
+import { asyncHandler } from "../async-handler";
 import { App, PluginSettingTab, Setting, ButtonComponent, Notice } from "obsidian";
 import { PerspectiveStore } from "../perspective/PerspectiveStore";
 import { FolderPickerModal } from "./FolderPickerModal";
@@ -206,7 +207,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
         cls: p.sourceMode === "manual-folders" ? "mod-cta vp-settings-mode-btn" : "vp-settings-mode-btn",
         attr: { style: "margin-right: 6px;" }
       });
-      manualBtn.addEventListener("click", async () => {
+      manualBtn.addEventListener("click", asyncHandler(async () => {
         if (p.sourceMode !== "manual-folders") {
           p.sourceMode = "manual-folders";
           await this.plugin.saveSettings();
@@ -214,13 +215,13 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           this.display();
           this.plugin.observer.scheduleSync();
         }
-      });
+      }));
 
       const dynamicBtn = sourceModeContainer.createEl("button", {
         text: "Dynamic folders",
         cls: p.sourceMode === "dynamic-folders" ? "mod-cta vp-settings-mode-btn" : "vp-settings-mode-btn"
       });
-      dynamicBtn.addEventListener("click", async () => {
+      dynamicBtn.addEventListener("click", asyncHandler(async () => {
         if (p.sourceMode !== "dynamic-folders") {
           p.sourceMode = "dynamic-folders";
           await this.plugin.saveSettings();
@@ -228,7 +229,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           this.display();
           this.plugin.observer.scheduleSync();
         }
-      });
+      }));
 
       if (p.sourceMode === "manual-folders") {
         // Filtered directories listing
@@ -250,7 +251,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
             btn
               .setButtonText("Add folder...")
               .onClick(() => {
-                new FolderPickerModal(this.app, async (folder) => {
+                new FolderPickerModal(this.app, asyncHandler(async (folder) => {
                   const updatedPaths = [...p.selectedFolderPaths];
                   if (!updatedPaths.includes(folder.path)) {
                     updatedPaths.push(folder.path);
@@ -258,7 +259,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
                     this.renderFolderPaths(p.id, updatedPaths, pathListDiv);
                     this.plugin.observer.scheduleSync();
                   }
-                }).open();
+                })).open();
               });
           })
           .addButton((btn) => {
@@ -350,12 +351,12 @@ export class PerspectiveSettingTab extends PluginSettingTab {
               text: "×",
               attr: { style: "cursor: pointer; font-weight: bold; color: var(--text-muted);" }
             });
-            delIcon.addEventListener("click", async () => {
+            delIcon.addEventListener("click", asyncHandler(async () => {
               p.folderKeywords = (p.folderKeywords || []).filter(k => k !== kw);
               this.store.markPerspectiveDirty(p.id);
               await this.plugin.saveSettings();
               this.display();
-            });
+            }));
           }
         }
 
@@ -425,7 +426,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           refreshBtn.disabled = true;
         }
 
-        refreshBtn.addEventListener("click", async () => {
+        refreshBtn.addEventListener("click", asyncHandler(async () => {
           refreshBtn.disabled = true;
           refreshBtn.setText("Refreshing...");
           const res = await this.plugin.refreshService.refreshPerspective(p.id);
@@ -435,7 +436,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
             new Notice(`Refresh failed: ${res.error}`);
           }
           this.display();
-        });
+        }));
 
         // Matched stats from Cache
         const cache = p.resolutionCache;

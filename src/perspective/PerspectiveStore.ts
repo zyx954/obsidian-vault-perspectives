@@ -7,6 +7,8 @@ import {
 import { RESOLVER_VERSION, computeConfigFingerprint } from "./DynamicPerspectiveRefreshService";
 import { App } from "obsidian";
 import type { DisplayPathBatchResult } from "./DisplayPathBatch";
+import type { VaultSearchIndex } from "../search/VaultSearchIndex";
+import type { DynamicPerspectiveRefreshService } from "./DynamicPerspectiveRefreshService";
 
 export class PerspectiveStore {
   settings: VaultPerspectivesSettings;
@@ -14,7 +16,7 @@ export class PerspectiveStore {
   private changeListeners: ((activePerspective: PerspectiveDefinition) => void)[] = [];
   private app: App;
 
-  private searchIndex: any = null;
+  private searchIndex: VaultSearchIndex | null = null;
   private activeDynamicRoots: string[] = [];
   private activeDynamicExclusions: string[] = [];
   private activeDynamicRootsLower = new Set<string>();
@@ -53,7 +55,15 @@ export class PerspectiveStore {
     }
   }
 
-  setSearchIndex(searchIndex: any) {
+  getSearchIndex(): VaultSearchIndex | null {
+    return this.searchIndex;
+  }
+
+  getActiveDynamicRoots(): string[] {
+    return this.activeDynamicRoots;
+  }
+
+  setSearchIndex(searchIndex: VaultSearchIndex) {
     this.searchIndex = searchIndex;
     this.recalculateActivePerspectiveRoots();
   }
@@ -441,7 +451,6 @@ export class PerspectiveStore {
           if (!p.resolutionCache.dirty) {
             p.resolutionCache.dirty = true;
             p.resolutionCache.dirtySince = Date.now();
-            modified = true;
           }
           p.resolutionCache.pendingFolderChangeCount++;
           modified = true;
@@ -476,7 +485,10 @@ export class PerspectiveStore {
     }
   }
 
-  getRefreshState(perspectiveId: string, refreshService?: any): DynamicRefreshState {
+  getRefreshState(
+    perspectiveId: string,
+    refreshService?: Pick<DynamicPerspectiveRefreshService, "getResolvingIds" | "getError">
+  ): DynamicRefreshState {
     const p = this.settings.perspectives.find((x) => x.id === perspectiveId);
     if (!p || p.sourceMode !== "dynamic-folders") {
       return {

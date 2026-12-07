@@ -67,7 +67,7 @@ export class ExplorerSearchPanel {
     const activeP = this.store.getActivePerspective();
     const isGlobal = !!activeP.isGlobal;
     const scopeFolderPaths = activeP.sourceMode === "dynamic-folders"
-      ? (this.store as any).activeDynamicRoots || []
+      ? this.store.getActiveDynamicRoots()
       : activeP.selectedFolderPaths || [];
 
     let results: SearchResult = { matched: new Set(), ancestors: new Set(), matchedFolderRoots: new Set() };
@@ -277,7 +277,7 @@ export class ExplorerSearchPanel {
     const activeP = this.store.getActivePerspective();
     const isGlobal = !!activeP.isGlobal;
     const scopeFolderPaths = activeP.sourceMode === "dynamic-folders"
-      ? (this.store as any).activeDynamicRoots || []
+      ? this.store.getActiveDynamicRoots()
       : activeP.selectedFolderPaths || [];
 
     if (this.appliedQuery) {
@@ -345,7 +345,7 @@ export class ExplorerSearchPanel {
     const activeP = this.store.getActivePerspective();
     if (!activeP.isGlobal) {
       if (activeP.sourceMode === "dynamic-folders") {
-        const roots = (this.store as any).activeDynamicRoots || [];
+        const roots = this.store.getActiveDynamicRoots();
         if (roots.length === 0) {
           return "This dynamic view has no resolved folders yet, so there is nothing to search. Generate or refresh the dynamic view first.";
         }

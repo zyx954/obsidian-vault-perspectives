@@ -22,7 +22,7 @@ export class VaultSearchIndex {
   init() {
     this.app.workspace.onLayoutReady(() => {
       const schedule = typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback
+        ? (cb: () => void) => window.requestIdleCallback(cb)
         : (cb: () => void) => window.setTimeout(cb, 100);
 
       schedule(() => {

@@ -1,3 +1,4 @@
+import { asyncHandler } from "../async-handler";
 import { App, Modal, Setting } from "obsidian";
 import { PerspectiveDefinition } from "../perspective/perspective.types";
 import { PerspectiveStore } from "../perspective/PerspectiveStore";
@@ -55,7 +56,7 @@ export class DynamicMatchManagerModal extends Modal {
     this.listEl.empty();
 
     // Resolve current dynamic matching folders
-    const entries = (this.store as any).searchIndex?.getAllEntries() || [];
+    const entries = this.store.getSearchIndex()?.getAllEntries() || [];
     const keywords = this.p.folderKeywords || [];
     const exclusions = this.p.excludedFolderPaths || [];
 
@@ -108,7 +109,7 @@ export class DynamicMatchManagerModal extends Modal {
       });
       checkboxEl.checked = !isExcluded;
 
-      checkboxEl.addEventListener("change", async () => {
+      checkboxEl.addEventListener("change", asyncHandler(async () => {
         let currentExclusions = [...(this.p.excludedFolderPaths || [])];
         if (checkboxEl.checked) {
           // Remove from exclusions
@@ -123,7 +124,7 @@ export class DynamicMatchManagerModal extends Modal {
         this.store.markPerspectiveDirty(this.p.id);
         await this.store.saveSettingsCallback();
         this.onSave();
-      });
+      }));
     }
   }
 

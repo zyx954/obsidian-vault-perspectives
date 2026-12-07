@@ -1,3 +1,4 @@
+import type { AppWithSetting } from "./async-handler";
 import { Plugin, Notice, TAbstractFile, TFile, TFolder } from "obsidian";
 import { VaultPerspectivesSettings, DEFAULT_SETTINGS } from "./perspective/perspective.types";
 import { PerspectiveStore } from "./perspective/PerspectiveStore";
@@ -249,7 +250,6 @@ export default class VaultPerspectivesPlugin extends Plugin {
     this.toolbar.unmountAll();
     this.searchPanel.unmountAll();
     this.searchIndex.clear();
-    (this.store as any).plugin = null;
 
     // Clean up all .vp-hidden classes inside the file explorers
     const containers = document.querySelectorAll(
@@ -269,7 +269,7 @@ export default class VaultPerspectivesPlugin extends Plugin {
   }
 
   async loadSettings() {
-    this.settings = Object.assign({}, structuredClone(DEFAULT_SETTINGS), await this.loadData());
+    this.settings = Object.assign({}, structuredClone(DEFAULT_SETTINGS), (await this.loadData()) as Partial<VaultPerspectivesSettings> | null);
   }
 
   async saveSettings() {
@@ -319,7 +319,7 @@ export default class VaultPerspectivesPlugin extends Plugin {
       id: "vp-manage-perspectives",
       name: "Manage perspectives",
       callback: () => {
-        const setting = (this.app as any).setting;
+        const setting = (this.app as unknown as AppWithSetting).setting;
         if (setting) {
           setting.open();
           setting.openTabById(this.manifest.id);

@@ -1,3 +1,6 @@
+// Type-only import: brings in the DOM helpers Obsidian adds globally (instanceOf, createDiv).
+import type {} from "obsidian";
+
 export interface NativeFileExplorerItem {
   el: HTMLElement;
   collapsed?: boolean;
@@ -61,7 +64,7 @@ export class FileExplorerAdapter {
   ): Array<{ path: string; item: NativeFileExplorerItem }> {
     const items: Array<{ path: string; item: NativeFileExplorerItem }> = [];
     for (const [path, item] of Object.entries(view.fileItems)) {
-      if (item?.el instanceof HTMLElement) {
+      if (item?.el?.instanceOf(HTMLElement)) {
         items.push({ path, item });
       }
     }
@@ -78,13 +81,13 @@ export class FileExplorerAdapter {
     const seenNodes = new Set<HTMLElement>();
     
     for (const el of Array.from(elements)) {
-      if (!(el instanceof HTMLElement)) {
+      if (!el.instanceOf(HTMLElement)) {
         continue;
       }
       // Get the closest tree container element. In modern Obsidian, it is a `.tree-item`.
       // Legacy Obsidian or other plugins might use `.nav-folder` or `.nav-file`.
       const containerNode = el.closest('.tree-item, .nav-folder, .nav-file');
-      if (containerNode instanceof HTMLElement && !seenNodes.has(containerNode)) {
+      if (containerNode?.instanceOf(HTMLElement) && !seenNodes.has(containerNode)) {
         seenNodes.add(containerNode);
         nodes.push(containerNode);
       }
@@ -152,7 +155,7 @@ export class FileExplorerAdapter {
     let changed = false;
     const hiddenNodes = container.querySelectorAll('.vp-hidden, .vp-hidden-by-filter');
     for (const node of Array.from(hiddenNodes)) {
-      if (node instanceof HTMLElement) {
+      if (node.instanceOf(HTMLElement)) {
         if (node.classList.contains('vp-hidden')) {
           node.classList.remove('vp-hidden');
           changed = true;
@@ -253,8 +256,7 @@ export class FileExplorerAdapter {
     if (typeof document === "undefined" || typeof getComputedStyle !== "function") {
       return true;
     }
-    const probe = document.createElement("div");
-    probe.className = "vp-hidden";
+    const probe = createDiv({ cls: "vp-hidden" });
     document.body.appendChild(probe);
     const effective = getComputedStyle(probe).display === "none";
     probe.remove();
