@@ -2,6 +2,8 @@
 
 Save named views of your vault and switch the native File Explorer between them.
 
+![Demo](assets/demo.gif)
+
 ![Screenshot](assets/screenshot.png)
 
 - **Perspectives**: each perspective is a named set of folders and files. Switching hides everything else in the File Explorer; nothing in your vault is moved or changed.
