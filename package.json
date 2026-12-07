@@ -1,7 +1,7 @@
 {
   "name": "vault-perspectives",
-  "version": "1.2.20",
-  "description": "Save named views of your vault and switch the File Explorer between them: show only chosen folders, or match folders, file names and properties automatically.",
+  "version": "1.2.21",
+  "description": "Show only the folders you need in the File Explorer: save named perspectives, switch in one click, or match folders, file names and properties automatically.",
   "main": "main.js",
   "private": true,
   "scripts": {

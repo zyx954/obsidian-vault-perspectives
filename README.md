@@ -1,6 +1,6 @@
 # Vault Perspectives
 
-Save named views of your vault and switch the native File Explorer between them.
+Show only the folders you need in the File Explorer. Save named views of your vault and switch the native File Explorer between them in one click.
 
 ![Demo](assets/demo.gif)
 

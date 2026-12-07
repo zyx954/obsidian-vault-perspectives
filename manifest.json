@@ -1,9 +1,9 @@
 {
   "id": "vault-perspectives",
   "name": "Vault Perspectives",
-  "version": "1.2.20",
+  "version": "1.2.21",
   "minAppVersion": "1.6.6",
-  "description": "Save named views of your vault and switch the File Explorer between them: show only chosen folders, or match folders, file names and properties automatically.",
+  "description": "Show only the folders you need in the File Explorer: save named perspectives, switch in one click, or match folders, file names and properties automatically.",
   "author": "Marshall",
   "isDesktopOnly": true
 }
