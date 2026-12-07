@@ -3,7 +3,7 @@ import { PerspectiveStore } from "../perspective/PerspectiveStore";
 import { FolderPickerModal } from "./FolderPickerModal";
 import { DynamicMatchManagerModal } from "./DynamicMatchManagerModal";
 import { BatchDisplayPathsModal } from "./BatchDisplayPathsModal";
-import { hasFileLevelRules, resolveDynamicFolders } from "../perspective/DynamicFolderResolver";
+import { hasFileLevelRules } from "../perspective/DynamicFolderResolver";
 import { PerspectiveDefinition } from "../perspective/perspective.types";
 import { confirmDestructive } from "../confirm-destructive";
 import VaultPerspectivesPlugin from "../main";
@@ -56,7 +56,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
               const res = await this.plugin.refreshService.refreshAllPerspectives();
               let succeeded = 0;
               let failed = 0;
-              for (const [id, r] of Object.entries(res.results)) {
+              for (const r of Object.values(res.results)) {
                 if (r.success) succeeded++;
                 else failed++;
               }
@@ -99,11 +99,6 @@ export class PerspectiveSettingTab extends PluginSettingTab {
     for (let i = 0; i < perspectives.length; i++) {
       const p = perspectives[i];
       const pDiv = containerEl.createDiv({ cls: "vp-settings-perspective-box" });
-      pDiv.style.border = "1px solid var(--border-color)";
-      pDiv.style.padding = "14px";
-      pDiv.style.borderRadius = "8px";
-      pDiv.style.marginBottom = "16px";
-      pDiv.style.backgroundColor = "var(--background-primary-alt)";
 
       // Header setting row
       const headerSetting = new Setting(pDiv)
@@ -195,10 +190,8 @@ export class PerspectiveSettingTab extends PluginSettingTab {
       }
 
       if (p.isGlobal) {
-        const descDiv = pDiv.createDiv();
+        const descDiv = pDiv.createDiv({ cls: "vp-settings-muted-desc" });
         descDiv.setText("Shows the entire vault without any filtering rules.");
-        descDiv.style.color = "var(--text-muted)";
-        descDiv.style.fontSize = "var(--font-size-small)";
         continue;
       }
 
@@ -240,9 +233,10 @@ export class PerspectiveSettingTab extends PluginSettingTab {
       if (p.sourceMode === "manual-folders") {
         // Filtered directories listing
         const folderSection = pDiv.createDiv();
-        folderSection.createEl("h5", {
+        folderSection.createDiv({
+          cls: "vp-settings-subheading vp-settings-subheading-h5",
           text: "Files and folders to display in this perspective view:",
-          attr: { style: "margin-bottom: 8px; margin-top: 12px;" }
+          attr: { role: "heading", "aria-level": "5", style: "margin-bottom: 8px; margin-top: 12px;" }
         });
 
         const pathListDiv = folderSection.createDiv({ cls: "vp-settings-path-list" });
@@ -293,12 +287,13 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           });
       } else {
         const dynamicSection = pDiv.createDiv();
-        dynamicSection.createEl("h5", {
+        dynamicSection.createDiv({
+          cls: "vp-settings-subheading vp-settings-subheading-h5",
           text: "Folder name keywords",
-          attr: { style: "margin-bottom: 4px; margin-top: 12px;" }
+          attr: { role: "heading", "aria-level": "5", style: "margin-bottom: 4px; margin-top: 12px;" }
         });
 
-        dynamicSection.createEl("div", {
+        dynamicSection.createDiv({
           text: "New folders matching these keywords will be included automatically. Unchecked folders are stored as explicit exclusions.",
           attr: { style: "color: var(--text-muted); font-size: var(--font-size-small); margin-bottom: 12px;" }
         });
@@ -339,7 +334,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
 
         const currentKws = p.folderKeywords || [];
         if (currentKws.length === 0) {
-          kwsListDiv.createEl("span", {
+          kwsListDiv.createSpan({
             text: "No keywords configured. This dynamic view currently matches no folders.",
             attr: { style: "color: var(--text-muted); font-size: 11px; font-style: italic;" }
           });
@@ -351,7 +346,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
             });
             kwTag.createSpan({ text: kw, attr: { style: "margin-right: 6px;" } });
 
-            const delIcon = kwTag.createEl("span", {
+            const delIcon = kwTag.createSpan({
               text: "×",
               attr: { style: "cursor: pointer; font-weight: bold; color: var(--text-muted);" }
             });
@@ -377,9 +372,10 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           attr: { style: "margin: 16px 0; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--button-radius); background-color: var(--background-secondary-alt);" }
         });
 
-        refreshSection.createEl("h6", {
+        refreshSection.createDiv({
+          cls: "vp-settings-subheading vp-settings-subheading-h6",
           text: "Dynamic resolution status",
-          attr: { style: "margin: 0 0 8px 0; font-size: var(--font-size-normal);" }
+          attr: { role: "heading", "aria-level": "6", style: "margin: 0 0 8px 0; font-size: var(--font-size-normal);" }
         });
 
         const infoDiv = refreshSection.createDiv({
@@ -387,12 +383,12 @@ export class PerspectiveSettingTab extends PluginSettingTab {
         });
 
         if (refreshState.status === "not-resolved") {
-          infoDiv.createEl("div", { text: "Status: Not resolved yet" });
+          infoDiv.createDiv({ text: "Status: Not resolved yet" });
         } else {
           const dateStr = refreshState.lastResolvedAt
             ? new Date(refreshState.lastResolvedAt).toLocaleString()
             : "Unknown";
-          infoDiv.createEl("div", { text: `Last resolved: ${dateStr}` });
+          infoDiv.createDiv({ text: `Last resolved: ${dateStr}` });
 
           let statusText = "";
           let styleColor = "var(--text-muted)";
@@ -413,7 +409,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
             statusText = "Error (Last refresh failed)";
             styleColor = "var(--text-error)";
           }
-          const statusEl = infoDiv.createEl("div", { text: "Status: " });
+          const statusEl = infoDiv.createDiv({ text: "Status: " });
           statusEl.createSpan({ text: statusText, attr: { style: `color: ${styleColor}; font-weight: bold;` } });
         }
 
@@ -423,7 +419,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
 
         const refreshBtn = btnContainer.createEl("button", {
           text: refreshState.status === "not-resolved" ? "Generate dynamic view" : "Refresh now"
-        }) as HTMLButtonElement;
+        });
 
         if (refreshState.status === "resolving") {
           refreshBtn.disabled = true;
@@ -446,7 +442,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
         const statsDiv = dynamicSection.createDiv({
           attr: { style: "margin: 12px 0; font-size: var(--font-size-small); color: var(--text-muted);" }
         });
-        statsDiv.createEl("div", { text: `Effective matched roots count: ${cache ? cache.effectiveRoots.length : 0}` });
+        statsDiv.createDiv({ text: `Effective matched roots count: ${cache ? cache.effectiveRoots.length : 0}` });
 
         // Action buttons setting
         const actionsSetting = new Setting(dynamicSection)
@@ -494,7 +490,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
   private renderFolderPaths(perspectiveId: string, paths: string[], container: HTMLElement) {
     container.empty();
     if (paths.length === 0) {
-      container.createEl("span", {
+      container.createSpan({
         text: "No file or folder paths configured. In this view, everything (except the Root) will be hidden.",
         attr: { style: "color: var(--text-muted); font-size: 11px; font-style: italic;" }
       });
@@ -528,9 +524,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           this.plugin.observer.scheduleSync();
         });
 
-      delBtn.buttonEl.style.padding = "2px 6px";
-      delBtn.buttonEl.style.fontSize = "11px";
-      delBtn.buttonEl.style.height = "auto";
+      delBtn.buttonEl.addClass("vp-settings-path-remove-btn");
     }
   }
 
@@ -555,7 +549,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
         attr: { style: "display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0;" }
       });
       if (labels.length === 0) {
-        listDiv.createEl("span", {
+        listDiv.createSpan({
           text: emptyText,
           attr: { style: "color: var(--text-muted); font-size: 11px; font-style: italic;" }
         });
@@ -567,7 +561,7 @@ export class PerspectiveSettingTab extends PluginSettingTab {
           attr: { style: "display: flex; align-items: center; background-color: var(--background-secondary-alt); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: 12px; font-size: 11px;" }
         });
         tag.createSpan({ text: label, attr: { style: "margin-right: 6px;" } });
-        const delIcon = tag.createEl("span", {
+        const delIcon = tag.createSpan({
           text: "×",
           attr: { style: "cursor: pointer; font-weight: bold; color: var(--text-muted);" }
         });
@@ -576,11 +570,12 @@ export class PerspectiveSettingTab extends PluginSettingTab {
     };
 
     // File name keywords
-    container.createEl("h5", {
+    container.createDiv({
+      cls: "vp-settings-subheading vp-settings-subheading-h5",
       text: "File name keywords",
-      attr: { style: "margin-bottom: 4px; margin-top: 12px;" }
+      attr: { role: "heading", "aria-level": "5", style: "margin-bottom: 4px; margin-top: 12px;" }
     });
-    container.createEl("div", {
+    container.createDiv({
       text: "Files whose names contain any keyword are shown individually, together with their parent folders.",
       attr: { style: "color: var(--text-muted); font-size: var(--font-size-small); margin-bottom: 12px;" }
     });
@@ -608,11 +603,12 @@ export class PerspectiveSettingTab extends PluginSettingTab {
     });
 
     // Property rules
-    container.createEl("h5", {
+    container.createDiv({
+      cls: "vp-settings-subheading vp-settings-subheading-h5",
       text: "Property rules",
-      attr: { style: "margin-bottom: 4px; margin-top: 12px;" }
+      attr: { role: "heading", "aria-level": "5", style: "margin-bottom: 4px; margin-top: 12px;" }
     });
-    container.createEl("div", {
+    container.createDiv({
       text: "Notes whose frontmatter property equals the value (or, for list properties, contains it) are shown individually. Leave the value empty to match any non-empty value. Matching ignores case and surrounding spaces.",
       attr: { style: "color: var(--text-muted); font-size: var(--font-size-small); margin-bottom: 12px;" }
     });

@@ -283,6 +283,9 @@ class MockFile extends mockTFile {
           el.attributes[name] = value;
         },
         style: {},
+        show: () => { el.style.display = ""; },
+        hide: () => { el.style.display = "none"; },
+        toggle: (show: boolean) => { el.style.display = show ? "" : "none"; },
         parentNode: null,
         after: () => {},
         blur: () => {},
@@ -291,6 +294,9 @@ class MockFile extends mockTFile {
       return el;
     }
   };
+  // Obsidian's global element helpers
+  (global as any).createEl = (tag: string) => (global as any).document.createElement(tag);
+  (global as any).createDiv = () => (global as any).createEl("div");
   (global as any).HTMLElement = class {};
   (global as any).HTMLInputElement = class {};
   (global as any).HTMLButtonElement = class {};

@@ -331,7 +331,7 @@ export class ExplorerObserver {
       this.revealObserver = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
           const target = mutation.target;
-          if (!(target instanceof Element)) {
+          if (!(target.instanceOf(Element))) {
             continue;
           }
           if (

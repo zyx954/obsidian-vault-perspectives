@@ -119,15 +119,15 @@ export class ExplorerSearchPanel {
     if (this.mountedPanels.has(container)) return;
 
     // Create search bar container
-    const searchBarContainer = document.createElement("div");
+    const searchBarContainer = createDiv();
     searchBarContainer.addClass("vp-search-container");
 
     // Wrapper for input and clear icon
-    const inputWrapper = document.createElement("div");
+    const inputWrapper = createDiv();
     inputWrapper.addClass("vp-search-input-wrapper");
 
     // Search input
-    const inputEl = document.createElement("input");
+    const inputEl = createEl("input");
     inputEl.type = "text";
     inputEl.placeholder = "Search files and folders...";
     inputEl.setAttribute("aria-label", "Search files and folders");
@@ -135,15 +135,15 @@ export class ExplorerSearchPanel {
     inputEl.value = this.draftQuery;
 
     // Clear button
-    const clearBtn = document.createElement("button") as HTMLButtonElement;
+    const clearBtn = createEl("button");
     clearBtn.type = "button";
     clearBtn.addClass("vp-search-clear");
     clearBtn.setAttribute("aria-label", "Clear search");
-    clearBtn.style.display = this.draftQuery ? "flex" : "none";
+    clearBtn.toggle(!!this.draftQuery);
     setIcon(clearBtn, "x");
 
     // Mode toggle button inside search input
-    const modeBtn = document.createElement("button") as HTMLButtonElement;
+    const modeBtn = createEl("button");
     modeBtn.type = "button";
     modeBtn.addClass("vp-search-mode-toggle");
     this.updateModeButton(modeBtn, this.filterMode);
@@ -161,21 +161,21 @@ export class ExplorerSearchPanel {
     // the tree can end up empty. Kept as our own sibling node (not injected into
     // the virtualized `.nav-files-container`) so Obsidian's renderer cannot drop
     // it and the MutationObserver fallback cannot mistake it for a tree row.
-    const statusEl = document.createElement("div");
+    const statusEl = createDiv();
     statusEl.addClass("vp-search-status");
-    statusEl.style.display = "none";
+    statusEl.hide();
     searchBarContainer.after(statusEl);
 
     // Set up event listeners
     const handleInput = () => {
       this.draftQuery = inputEl.value;
-      clearBtn.style.display = inputEl.value ? "flex" : "none";
+      clearBtn.toggle(!!inputEl.value);
 
       // Update draft query across all panels to keep them in sync
       for (const panel of this.mountedPanels.values()) {
         if (panel.inputEl !== inputEl) {
           panel.inputEl.value = inputEl.value;
-          panel.clearBtn.style.display = inputEl.value ? "flex" : "none";
+          panel.clearBtn.toggle(!!inputEl.value);
         }
       }
 
@@ -258,7 +258,7 @@ export class ExplorerSearchPanel {
       // Clear any keyword classes on elements
       const hiddenNodes = container.querySelectorAll(".vp-hidden-by-filter");
       for (const node of Array.from(hiddenNodes)) {
-        if (node instanceof HTMLElement) {
+        if (node.instanceOf(HTMLElement)) {
           node.classList.remove("vp-hidden-by-filter");
         }
       }
@@ -301,7 +301,7 @@ export class ExplorerSearchPanel {
 
     for (const [container, panel] of this.mountedPanels.entries()) {
       panel.inputEl.value = this.draftQuery;
-      panel.clearBtn.style.display = this.draftQuery ? "flex" : "none";
+      panel.clearBtn.toggle(!!this.draftQuery);
 
       if (this.appliedQuery) {
         container.addClass("vp-is-filtering");
@@ -313,7 +313,7 @@ export class ExplorerSearchPanel {
 
       if (statusText) {
         panel.statusEl.setText(statusText);
-        panel.statusEl.style.display = "block";
+        panel.statusEl.show();
         if (isEmpty) {
           panel.statusEl.addClass("is-empty");
         } else {
@@ -321,7 +321,7 @@ export class ExplorerSearchPanel {
         }
       } else {
         panel.statusEl.setText("");
-        panel.statusEl.style.display = "none";
+        panel.statusEl.hide();
         panel.statusEl.removeClass("is-empty");
       }
     }

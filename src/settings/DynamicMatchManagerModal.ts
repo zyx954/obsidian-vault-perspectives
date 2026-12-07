@@ -75,9 +75,9 @@ export class DynamicMatchManagerModal extends Modal {
     const MAX_RENDER = 100;
     if (filtered.length > MAX_RENDER) {
       this.limitWarningEl.setText(`Showing first ${MAX_RENDER} of ${filtered.length} matching folders. Keep typing to narrow down.`);
-      this.limitWarningEl.style.display = "block";
+      this.limitWarningEl.show();
     } else {
-      this.limitWarningEl.style.display = "none";
+      this.limitWarningEl.hide();
     }
 
     const toRender = filtered.slice(0, MAX_RENDER);
@@ -105,7 +105,7 @@ export class DynamicMatchManagerModal extends Modal {
       const checkboxEl = itemEl.createEl("input", {
         type: "checkbox",
         attr: { style: "cursor: pointer;" }
-      }) as HTMLInputElement;
+      });
       checkboxEl.checked = !isExcluded;
 
       checkboxEl.addEventListener("change", async () => {

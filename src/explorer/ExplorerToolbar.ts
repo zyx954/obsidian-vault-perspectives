@@ -67,18 +67,18 @@ export class ExplorerToolbar {
     // Avoid double mounting
     if (header.querySelector('.vp-toolbar')) return;
 
-    const toolbarEl = document.createElement('div');
+    const toolbarEl = createDiv();
     toolbarEl.addClass('vp-toolbar');
 
     // Create chips container element
-    const chipsContainer = document.createElement('div');
+    const chipsContainer = createDiv();
     chipsContainer.addClass('vp-chips-container');
 
     this.populateChips(chipsContainer);
     toolbarEl.appendChild(chipsContainer);
 
     // Create gear settings button
-    const settingsBtn = document.createElement('button');
+    const settingsBtn = createEl('button');
     settingsBtn.addClass('vp-btn');
     settingsBtn.setAttribute("aria-label", "Manage perspectives");
     
@@ -113,7 +113,7 @@ export class ExplorerToolbar {
     const activeId = this.store.settings.activePerspectiveId;
 
     for (const p of perspectives) {
-      const chip = document.createElement('div');
+      const chip = createDiv();
       chip.addClass('vp-chip');
       chip.setText(p.name);
       chip.setAttribute('data-id', p.id);

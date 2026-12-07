@@ -49,7 +49,7 @@ export class PerspectiveStore {
       }
     }
     if (modified) {
-      this.saveCallback();
+      void this.saveCallback();
     }
   }
 
@@ -449,7 +449,7 @@ export class PerspectiveStore {
       }
     }
     if (modified) {
-      this.saveCallback();
+      void this.saveCallback();
     }
   }
 

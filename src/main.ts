@@ -256,10 +256,10 @@ export default class VaultPerspectivesPlugin extends Plugin {
       '.workspace-leaf-content[data-type="file-explorer"]'
     );
     for (const container of Array.from(containers)) {
-      if (container instanceof HTMLElement) {
+      if (container.instanceOf(HTMLElement)) {
         const hiddenNodes = container.querySelectorAll(".vp-hidden, .vp-hidden-by-filter");
         for (const node of Array.from(hiddenNodes)) {
-          if (node instanceof HTMLElement) {
+          if (node.instanceOf(HTMLElement)) {
             node.classList.remove("vp-hidden");
             node.classList.remove("vp-hidden-by-filter");
           }
@@ -401,7 +401,7 @@ export default class VaultPerspectivesPlugin extends Plugin {
         const res = await this.refreshService.refreshAllPerspectives();
         let succeeded = 0;
         let failed = 0;
-        for (const [id, r] of Object.entries(res.results)) {
+        for (const r of Object.values(res.results)) {
           if (r.success) succeeded++;
           else failed++;
         }
