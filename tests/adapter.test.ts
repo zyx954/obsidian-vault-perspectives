@@ -152,5 +152,15 @@ assert.strictEqual(
   true,
   "Detached hidden rows still carry the stale height that must be reflowed"
 );
+// CSS hiding does not flip Obsidian's cached info.hidden. A second sync must
+// not treat that permanent mismatch as a reason to reflow again.
+assert.strictEqual(FileExplorerAdapter.shouldReflow(false, false, false, true, false), true, "First stale reading still reflows once");
+assert.strictEqual(FileExplorerAdapter.shouldReflow(false, false, false, true, true), false, "A stale reading that survived reflow must not reflow again");
+assert.strictEqual(FileExplorerAdapter.shouldReflow(true, false, false, true, true), true, "A real visibility change still reflows");
+assert.deepStrictEqual(
+  FileExplorerAdapter.getRenderedFileItems(nativeView).map((entry: any) => entry.path),
+  [],
+  "Without a live explorer DOM, the rendered-only pass touches nothing"
+);
 
 console.log("✓ All file explorer adapter tests passed successfully!");

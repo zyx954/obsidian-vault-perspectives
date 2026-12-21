@@ -34,6 +34,7 @@ export class FileExplorerAdapter {
    * Finds all container HTMLElements of file explorer views in the workspace.
    */
   static findExplorerContainers(): HTMLElement[] {
+    if (typeof document === "undefined") return [];
     const els = document.querySelectorAll('.workspace-leaf-content[data-type="file-explorer"]');
     return Array.from(els) as HTMLElement[];
   }
@@ -63,7 +64,9 @@ export class FileExplorerAdapter {
     view: NativeFileExplorerView
   ): Array<{ path: string; item: NativeFileExplorerItem }> {
     const items: Array<{ path: string; item: NativeFileExplorerItem }> = [];
-    for (const [path, item] of Object.entries(view.fileItems)) {
+    const fileItems = view.fileItems;
+    for (const path in fileItems) {
+      const item = fileItems[path];
       if (item?.el?.instanceOf(HTMLElement)) {
         items.push({ path, item });
       }
@@ -197,6 +200,15 @@ export class FileExplorerAdapter {
   }
 
   /**
+   * CSS hiding does not update Obsidian's cached `info.hidden`, so a stale
+   * reading survives reflow. Reflow once for that reading; later syncs reflow
+   * only when visibility, scroll, or the startup check actually changed.
+   */
+  static shouldReflow(visibilityChanged: boolean, resetScroll: boolean, verifyReflow: boolean, stale: boolean, alreadyReflowed: boolean): boolean {
+    return visibilityChanged || resetScroll || verifyReflow || (stale && !alreadyReflowed);
+  }
+
+  /**
    * Re-scrolls to a row after we un-hide it. A reveal that happened while the
    * row was display:none computed its scroll target from a zero-height row,
    * so the row can end up outside the render window once it becomes visible.
@@ -209,6 +221,36 @@ export class FileExplorerAdapter {
     }
     scrollIntoView.call(view.tree!.infinityScroll, item, true);
     return true;
+  }
+
+  /** Rows currently in the explorer DOM. Virtual scroll recycles these and rewrites data-path. */
+  static getRenderedFileItems(
+    view: NativeFileExplorerView
+  ): Array<{ path: string; item: NativeFileExplorerItem }> {
+    const items: Array<{ path: string; item: NativeFileExplorerItem }> = [];
+    const seen = new Set<string>();
+    for (const container of this.findExplorerContainers()) {
+      const nodes = container.querySelectorAll("[data-path]");
+      for (let i = 0; i < nodes.length; i++) {
+        const path = nodes[i].getAttribute("data-path");
+        if (!path || seen.has(path)) continue;
+        const item = view.fileItems[path];
+        if (item?.el?.instanceOf(HTMLElement)) {
+          seen.add(path);
+          items.push({ path, item });
+        }
+      }
+    }
+    return items;
+  }
+
+  static clearRenderedHiddenStates(view: NativeFileExplorerView): boolean {
+    let changed = false;
+    for (const { item } of this.getRenderedFileItems(view)) {
+      changed = this.setNodeHidden(item.el, false) || changed;
+      changed = this.setNodeKeywordHidden(item.el, false) || changed;
+    }
+    return changed;
   }
 
   static clearNativeHiddenStates(view: NativeFileExplorerView): boolean {

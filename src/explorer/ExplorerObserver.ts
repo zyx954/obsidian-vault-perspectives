@@ -32,6 +32,11 @@ export class ExplorerObserver {
   // Set on start(); cleared once a reflow ran with `.vp-hidden` actually
   // effective and the explorer measurable, or when startup syncs run out.
   private needsVerifiedReflow = false;
+  // Obsidian's virtual-scroll cache (`item.info.hidden`) does not follow our
+  // CSS class. After one reflow for the current filter, stale measurements
+  // stay stale, and reflowing again on every sync pegs the renderer.
+  private lastFilterKey = "";
+  private reflowedForFilter = false;
   private readonly handleExplorerInteraction = () => this.scheduleSync();
 
   constructor(plugin: VaultPerspectivesPlugin, store: PerspectiveStore) {
@@ -165,6 +170,20 @@ export class ExplorerObserver {
       }
 
       const activeFilePath = this.plugin.app.workspace.getActiveFile()?.path ?? null;
+      const filterKey = [
+        activeP.id,
+        isGlobal ? "1" : "0",
+        appliedQuery,
+        mode,
+        activeFilePath ?? "",
+        this.revealedPath ?? ""
+      ].join("\0");
+      let filterChanged = false;
+      if (filterKey !== this.lastFilterKey) {
+        this.lastFilterKey = filterKey;
+        this.reflowedForFilter = false;
+        filterChanged = true;
+      }
       // Reveal-current-file can only locate a row that is visible, so the active file's chain
       // is exempt from the perspective filter (not from keyword search, which is explicit input).
       const isVisibleByPerspective = (path: string): boolean =>
@@ -197,6 +216,9 @@ export class ExplorerObserver {
       const nativeViews = FileExplorerAdapter.findNativeExplorerViews(this.plugin.app.workspace);
       const verifyReflow =
         this.needsVerifiedReflow && FileExplorerAdapter.isHiddenClassEffective();
+      // After the current filter has been applied and reflowed, later syncs
+      // only need to touch rows the virtual scroll has rendered again.
+      const renderedOnly = !filterChanged && this.reflowedForFilter && !resetScroll && !verifyReflow;
       let allVerified = nativeViews.length > 0;
 
       for (const view of nativeViews) {
@@ -204,9 +226,14 @@ export class ExplorerObserver {
         let staleMeasurement = false;
 
         if (isGlobal && !appliedQuery) {
-          visibilityChanged = FileExplorerAdapter.clearNativeHiddenStates(view);
+          visibilityChanged = renderedOnly
+            ? FileExplorerAdapter.clearRenderedHiddenStates(view)
+            : FileExplorerAdapter.clearNativeHiddenStates(view);
         } else {
-          for (const { path, item } of FileExplorerAdapter.getNativeFileItems(view)) {
+          const entries = renderedOnly
+            ? FileExplorerAdapter.getRenderedFileItems(view)
+            : FileExplorerAdapter.getNativeFileItems(view);
+          for (const { path, item } of entries) {
             const visibleByPerspective = isVisibleByPerspective(path);
             visibilityChanged =
               FileExplorerAdapter.setNodeHidden(item.el, !visibleByPerspective) ||
@@ -233,14 +260,18 @@ export class ExplorerObserver {
 
         // Obsidian only re-measures rows it decides to re-render, so its
         // cached geometry can keep counting a hidden row at full height long
-        // after we hid it (rows measured before the stylesheet was injected,
-        // or before a filter hid the folder around them). Class changes alone
-        // are not evidence that its measurements match what we applied.
-        staleMeasurement = this.hasStaleMeasurements(view, computeHidden);
+        // after we hid it. `info.hidden` often stays false after CSS hiding,
+        // so a stale reading is a reason to reflow once per filter, not on
+        // every later sync (file-open, layout-change, explorer clicks).
+        const checkStale = !this.reflowedForFilter || visibilityChanged || resetScroll || verifyReflow;
+        staleMeasurement = checkStale && this.hasStaleMeasurements(view, computeHidden);
 
-        if (visibilityChanged || resetScroll || verifyReflow || staleMeasurement) {
+        if (FileExplorerAdapter.shouldReflow(visibilityChanged, resetScroll, verifyReflow, staleMeasurement, this.reflowedForFilter)) {
           const measured = FileExplorerAdapter.reflowNativeExplorerView(view, resetScroll);
           allVerified = allVerified && measured;
+          if (measured) {
+            this.reflowedForFilter = true;
+          }
         }
       }
 
